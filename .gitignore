@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Django 本地数据与运行产物
+db.sqlite3
+db.sqlite3-journal
+data/
+media/
+staticfiles/
+.env
+.env.*
+!.env.example
+
+# 测试与覆盖率
+.coverage
+htmlcov/
+.pytest_cache/
+
+# IDE / 操作系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

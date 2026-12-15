@@ -1,0 +1,859 @@
+/* ==========================================================================
+   HINADMS · 后台主题扩展与总览仪表盘样式
+   与 django-unfold 的 CSS 变量/暗色模式（html.dark）配合使用。
+   ========================================================================== */
+
+:root {
+  --hina-surface: #ffffff;
+  --hina-surface-soft: #f8fafc;
+  --hina-surface-muted: #f1f5f9;
+  --hina-border: #e2e8f0;
+  --hina-border-strong: #cbd5e1;
+  --hina-text: #0f172a;
+  --hina-text-soft: #475569;
+  --hina-text-muted: #64748b;
+  --hina-primary: #2563eb;
+  --hina-primary-soft: #eff6ff;
+  --hina-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 28px -20px rgba(15, 23, 42, 0.22);
+  --hina-shadow-hover: 0 2px 4px rgba(15, 23, 42, 0.05), 0 16px 32px -18px rgba(37, 99, 235, 0.28);
+  --hina-radius: 14px;
+}
+
+html.dark {
+  --hina-surface: #0f172a;
+  --hina-surface-soft: #111c31;
+  --hina-surface-muted: #1e293b;
+  --hina-border: #1e293b;
+  --hina-border-strong: #334155;
+  --hina-text: #f1f5f9;
+  --hina-text-soft: #cbd5e1;
+  --hina-text-muted: #94a3b8;
+  --hina-primary: #60a5fa;
+  --hina-primary-soft: rgba(37, 99, 235, 0.2);
+  --hina-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px -22px rgba(0, 0, 0, 0.7);
+  --hina-shadow-hover: 0 2px 6px rgba(0, 0, 0, 0.4), 0 16px 32px -18px rgba(0, 0, 0, 0.7);
+}
+
+/* ---------- 色调（浅色） ---------- */
+.hina-tone-blue    { --hina-tone-bg: #eff6ff; --hina-tone-fg: #1d4ed8; --hina-tone-border: #bfdbfe; --hina-tone-solid: #3b82f6; }
+.hina-tone-violet  { --hina-tone-bg: #f5f3ff; --hina-tone-fg: #6d28d9; --hina-tone-border: #ddd6fe; --hina-tone-solid: #8b5cf6; }
+.hina-tone-cyan    { --hina-tone-bg: #ecfeff; --hina-tone-fg: #0e7490; --hina-tone-border: #a5f3fc; --hina-tone-solid: #06b6d4; }
+.hina-tone-amber   { --hina-tone-bg: #fffbeb; --hina-tone-fg: #b45309; --hina-tone-border: #fde68a; --hina-tone-solid: #f59e0b; }
+.hina-tone-orange  { --hina-tone-bg: #fff7ed; --hina-tone-fg: #c2410c; --hina-tone-border: #fed7aa; --hina-tone-solid: #f97316; }
+.hina-tone-green   { --hina-tone-bg: #ecfdf5; --hina-tone-fg: #047857; --hina-tone-border: #a7f3d0; --hina-tone-solid: #10b981; }
+.hina-tone-red     { --hina-tone-bg: #fef2f2; --hina-tone-fg: #b91c1c; --hina-tone-border: #fecaca; --hina-tone-solid: #ef4444; }
+.hina-tone-slate   { --hina-tone-bg: #f1f5f9; --hina-tone-fg: #475569; --hina-tone-border: #e2e8f0; --hina-tone-solid: #94a3b8; }
+
+/* ---------- 色调（暗色） ---------- */
+html.dark .hina-tone-blue   { --hina-tone-bg: rgba(59, 130, 246, 0.16);  --hina-tone-fg: #93c5fd; --hina-tone-border: rgba(59, 130, 246, 0.36); }
+html.dark .hina-tone-violet { --hina-tone-bg: rgba(139, 92, 246, 0.16); --hina-tone-fg: #c4b5fd; --hina-tone-border: rgba(139, 92, 246, 0.36); }
+html.dark .hina-tone-cyan   { --hina-tone-bg: rgba(6, 182, 212, 0.15);  --hina-tone-fg: #67e8f9; --hina-tone-border: rgba(6, 182, 212, 0.36); }
+html.dark .hina-tone-amber  { --hina-tone-bg: rgba(245, 158, 11, 0.16); --hina-tone-fg: #fcd34d; --hina-tone-border: rgba(245, 158, 11, 0.36); }
+html.dark .hina-tone-orange { --hina-tone-bg: rgba(249, 115, 22, 0.16); --hina-tone-fg: #fdba74; --hina-tone-border: rgba(249, 115, 22, 0.36); }
+html.dark .hina-tone-green  { --hina-tone-bg: rgba(16, 185, 129, 0.16); --hina-tone-fg: #6ee7b7; --hina-tone-border: rgba(16, 185, 129, 0.36); }
+html.dark .hina-tone-red    { --hina-tone-bg: rgba(239, 68, 68, 0.16);  --hina-tone-fg: #fca5a5; --hina-tone-border: rgba(239, 68, 68, 0.36); }
+html.dark .hina-tone-slate  { --hina-tone-bg: rgba(148, 163, 184, 0.14); --hina-tone-fg: #cbd5e1; --hina-tone-border: rgba(148, 163, 184, 0.3); }
+
+.hina-tone-bg-blue   { background-color: #3b82f6 !important; }
+.hina-tone-bg-violet { background-color: #8b5cf6 !important; }
+.hina-tone-bg-cyan   { background-color: #06b6d4 !important; }
+.hina-tone-bg-amber  { background-color: #f59e0b !important; }
+.hina-tone-bg-orange { background-color: #f97316 !important; }
+.hina-tone-bg-green  { background-color: #10b981 !important; }
+.hina-tone-bg-red    { background-color: #ef4444 !important; }
+.hina-tone-bg-slate  { background-color: #94a3b8 !important; }
+
+/* ---------- 后台列表通用元素 ---------- */
+/* 编号、日期、状态与数值列不换行，避免宽表格在 1440px 下被挤成多行 */
+#result_list .field-code,
+#result_list .field-deadline_display,
+#result_list .field-progress_bar,
+#result_list .field-doc_no,
+#result_list .field-version,
+#result_list .field-category,
+#result_list .field-updated_at,
+#result_list .field-created_at,
+#result_list .field-due_date,
+#result_list .field-phase,
+#result_list .field-file_link,
+#result_list .field-stock_display,
+#result_list .field-safety_stock,
+#result_list .field-stock_status_badge,
+#result_list .field-price_display,
+#result_list .field-reference_price,
+#result_list .field-is_active,
+#result_list .field-quantity_display,
+#result_list .field-unit_price_display,
+#result_list .field-subtotal_display,
+#result_list .field-kind_badge,
+#result_list .field-quantity,
+#result_list .field-priority_badge,
+#result_list .field-status_badge,
+#result_list .field-overdue_badge {
+  white-space: nowrap;
+}
+
+.hina-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.65;
+  white-space: nowrap;
+  background: var(--hina-tone-bg, #f1f5f9);
+  color: var(--hina-tone-fg, #475569);
+  box-shadow: inset 0 0 0 1px var(--hina-tone-border, transparent);
+}
+
+.hina-link {
+  color: var(--hina-primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.hina-link:hover {
+  text-decoration: underline;
+}
+
+.hina-link-plain {
+  color: var(--hina-text-soft);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.hina-link-plain:hover {
+  color: var(--hina-primary);
+}
+
+.hina-muted {
+  color: var(--hina-text-muted);
+}
+
+.hina-nowrap {
+  white-space: nowrap;
+}
+
+.hina-text-red {
+  color: #dc2626 !important;
+}
+
+.hina-progress-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 118px;
+}
+
+.hina-progress {
+  display: block;
+  flex: 1;
+  min-width: 64px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--hina-surface-muted);
+  overflow: hidden;
+}
+
+.hina-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background-color: #3b82f6;
+  transition: width 0.3s ease;
+}
+
+.hina-progress-text {
+  min-width: 34px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--hina-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 仪表盘布局 ---------- */
+.hina-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-bottom: 18px;
+}
+
+.hina-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+  padding: 26px 28px;
+  border-radius: 18px;
+  overflow: hidden;
+  color: #ffffff;
+  background:
+    radial-gradient(circle at 86% 12%, rgba(103, 232, 249, 0.32), transparent 34%),
+    radial-gradient(circle at 8% 100%, rgba(56, 189, 248, 0.28), transparent 46%),
+    linear-gradient(125deg, #0b1f4b 0%, #173f96 52%, #0e7490 100%);
+  box-shadow: 0 18px 36px -24px rgba(15, 38, 96, 0.65);
+}
+
+.hina-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.55), transparent 75%);
+}
+
+.hina-hero-copy,
+.hina-hero-actions {
+  position: relative;
+  z-index: 1;
+}
+
+.hina-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.hina-hero-eyebrow .material-symbols-outlined {
+  font-size: 17px;
+}
+
+.hina-hero-title {
+  margin: 0;
+  font-size: 25px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+}
+
+.hina-hero-sub {
+  margin: 7px 0 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.hina-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hina-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff !important;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  backdrop-filter: blur(6px);
+  transition: background 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+}
+
+.hina-hero-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: translateY(-1px);
+}
+
+.hina-hero-btn .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.hina-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 14px;
+}
+
+.hina-kpi {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 106px;
+  padding: 17px 18px;
+  border-radius: var(--hina-radius);
+  border: 1px solid var(--hina-border);
+  background: var(--hina-surface);
+  color: inherit !important;
+  text-decoration: none;
+  box-shadow: var(--hina-shadow);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+a.hina-kpi:hover {
+  transform: translateY(-2px);
+  border-color: var(--hina-border-strong);
+  box-shadow: var(--hina-shadow-hover);
+}
+
+.hina-kpi-main {
+  min-width: 0;
+}
+
+.hina-kpi-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--hina-text-muted);
+  margin-bottom: 7px;
+}
+
+.hina-kpi-value {
+  font-size: 26px;
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--hina-text);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.hina-kpi-hint {
+  margin-top: 7px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--hina-text-muted);
+}
+
+.hina-kpi-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--hina-tone-bg, var(--hina-primary-soft));
+  color: var(--hina-tone-fg, var(--hina-primary));
+}
+
+.hina-kpi-icon .material-symbols-outlined {
+  font-size: 22px;
+}
+
+.hina-grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.hina-grid-2-wide {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.hina-grid-single {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.hina-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--hina-radius);
+  border: 1px solid var(--hina-border);
+  background: var(--hina-surface);
+  box-shadow: var(--hina-shadow);
+}
+
+.hina-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px 10px;
+}
+
+.hina-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--hina-text);
+}
+
+.hina-card-title .material-symbols-outlined {
+  font-size: 19px;
+  color: var(--hina-primary);
+}
+
+.hina-card-link {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--hina-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.hina-card-link:hover {
+  text-decoration: underline;
+}
+
+.hina-card-body {
+  flex: 1;
+  padding: 4px 20px 18px;
+}
+
+.hina-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 26px 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--hina-text-muted);
+}
+
+.hina-empty .material-symbols-outlined {
+  font-size: 32px;
+  opacity: 0.45;
+}
+
+.hina-empty a {
+  margin-left: 2px;
+}
+
+/* 项目阶段分布 */
+.hina-status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.hina-status-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 46px;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.hina-status-label {
+  font-size: 13px;
+  color: var(--hina-text-soft);
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.hina-status-row:hover .hina-status-label {
+  color: var(--hina-primary);
+}
+
+.hina-status-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--hina-surface-muted);
+  overflow: hidden;
+}
+
+.hina-status-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--hina-tone-solid, #94a3b8);
+}
+
+.hina-status-count {
+  text-align: right;
+  font-size: 12.5px;
+  color: var(--hina-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 重点在行项目 */
+.hina-project-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.hina-project-row {
+  display: block;
+  color: inherit !important;
+  text-decoration: none;
+}
+
+.hina-project-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hina-project-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--hina-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.hina-project-row:hover .hina-project-name {
+  color: var(--hina-primary);
+}
+
+.hina-project-meta {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--hina-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hina-project-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.hina-project-progress .hina-progress {
+  flex: 1;
+}
+
+/* 任务列表 */
+.hina-task-list,
+.hina-stock-list,
+.hina-log-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.hina-task-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--hina-border);
+}
+
+.hina-task-row:first-child {
+  padding-top: 4px;
+}
+
+.hina-task-row:last-child {
+  padding-bottom: 2px;
+  border-bottom: 0;
+}
+
+.hina-task-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.hina-task-title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--hina-text);
+  text-decoration: none;
+}
+
+.hina-task-title:hover {
+  color: var(--hina-primary);
+}
+
+.hina-task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--hina-text-muted);
+}
+
+.hina-task-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.hina-sub {
+  font-size: 12px;
+  color: var(--hina-text-muted);
+}
+
+/* 库存预警 */
+.hina-stock-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hina-border);
+  color: inherit !important;
+  text-decoration: none;
+}
+
+.hina-stock-row:first-child {
+  padding-top: 4px;
+}
+
+.hina-stock-row:last-child {
+  padding-bottom: 2px;
+  border-bottom: 0;
+}
+
+.hina-stock-main {
+  min-width: 0;
+}
+
+.hina-stock-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--hina-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hina-stock-row:hover .hina-stock-name {
+  color: var(--hina-primary);
+}
+
+.hina-stock-meta {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--hina-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hina-stock-side {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.hina-stock-num {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--hina-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.hina-stock-unit {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--hina-text-muted);
+}
+
+.hina-stock-safety {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--hina-text-muted);
+}
+
+/* 最近文档表格 */
+.hina-table-wrap {
+  overflow-x: auto;
+}
+
+.hina-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.hina-table th {
+  padding: 6px 10px 9px;
+  border-bottom: 1px solid var(--hina-border);
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--hina-text-muted);
+  white-space: nowrap;
+}
+
+.hina-table td {
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--hina-border);
+  vertical-align: middle;
+  font-size: 13px;
+  color: var(--hina-text-soft);
+}
+
+.hina-table th:first-child,
+.hina-table td:first-child {
+  padding-left: 0;
+}
+
+.hina-table th:last-child,
+.hina-table td:last-child {
+  padding-right: 0;
+}
+
+.hina-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.hina-table tbody tr:hover {
+  background: var(--hina-surface-soft);
+}
+
+.hina-item-title {
+  display: block;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--hina-text);
+  text-decoration: none;
+}
+
+.hina-item-title:hover {
+  color: var(--hina-primary);
+}
+
+.hina-item-sub {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--hina-text-muted);
+}
+
+/* 最近动态 */
+.hina-log-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hina-border);
+}
+
+.hina-log-row:first-child {
+  padding-top: 4px;
+}
+
+.hina-log-row:last-child {
+  padding-bottom: 2px;
+  border-bottom: 0;
+}
+
+.hina-log-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--hina-primary-soft);
+  color: var(--hina-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.hina-log-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.hina-log-text {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--hina-text-soft);
+}
+
+.hina-log-text strong {
+  color: var(--hina-text);
+  font-weight: 600;
+}
+
+.hina-log-detail {
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--hina-text-muted);
+}
+
+.hina-log-time {
+  flex-shrink: 0;
+  font-size: 11.5px;
+  color: var(--hina-text-muted);
+  white-space: nowrap;
+}
+
+.hina-dashboard-foot {
+  margin: 2px 0 0;
+  text-align: center;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  color: var(--hina-text-muted);
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1180px) {
+  .hina-grid-2,
+  .hina-grid-2-wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .hina-hero {
+    padding: 22px 20px;
+  }
+
+  .hina-hero-title {
+    font-size: 21px;
+  }
+
+  .hina-card-head {
+    padding: 14px 16px 8px;
+  }
+
+  .hina-card-body {
+    padding: 4px 16px 16px;
+  }
+
+  .hina-kpi-grid {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+}

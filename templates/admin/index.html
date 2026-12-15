@@ -1,0 +1,327 @@
+{% extends 'admin/base.html' %}
+{% load i18n %}
+
+{% block title %}工作台 | {{ site_title|default:"HINADMS" }}{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block content %}
+{% with dash=hina_dashboard %}
+<div class="hina-dashboard">
+
+    <section class="hina-hero">
+        <div class="hina-hero-copy">
+            <p class="hina-hero-eyebrow">
+                <span class="material-symbols-outlined">precision_manufacturing</span>
+                HINA 技术管理平台
+            </p>
+            <h1 class="hina-hero-title">{{ dash.greeting }}</h1>
+            <p class="hina-hero-sub">{{ dash.date_text }} · 项目、文档、任务与库存一屏掌握</p>
+        </div>
+        {% if dash.quick_actions %}
+            <div class="hina-hero-actions">
+                {% for action in dash.quick_actions %}
+                    <a class="hina-hero-btn" href="{{ action.url }}">
+                        <span class="material-symbols-outlined">{{ action.icon }}</span>{{ action.label }}
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+
+    {% if dash.kpis %}
+        <section class="hina-kpi-grid" aria-label="关键指标">
+            {% for kpi in dash.kpis %}
+                <a class="hina-kpi" href="{{ kpi.url }}">
+                    <div class="hina-kpi-main">
+                        <div class="hina-kpi-label">{{ kpi.label }}</div>
+                        <div class="hina-kpi-value">{{ kpi.value }}</div>
+                        <div class="hina-kpi-hint">{{ kpi.hint }}</div>
+                    </div>
+                    <span class="hina-kpi-icon hina-tone-{{ kpi.tone }}">
+                        <span class="material-symbols-outlined">{{ kpi.icon }}</span>
+                    </span>
+                </a>
+            {% endfor %}
+        </section>
+    {% else %}
+        <section class="hina-card">
+            <div class="hina-card-body">
+                <div class="hina-empty">
+                    <span class="material-symbols-outlined">lock</span>
+                    当前账号尚未分配业务模块权限，请联系系统管理员在“角色与权限”中授权。
+                </div>
+            </div>
+        </section>
+    {% endif %}
+
+    {% if dash.can_projects %}
+        <div class="hina-grid-2">
+            <section class="hina-card">
+                <div class="hina-card-head">
+                    <h2 class="hina-card-title">
+                        <span class="material-symbols-outlined">donut_large</span>项目阶段分布
+                    </h2>
+                    <a class="hina-card-link" href="{% url 'admin:projects_project_changelist' %}">全部项目 →</a>
+                </div>
+                <div class="hina-card-body">
+                    {% if dash.totals.projects %}
+                        <div class="hina-status-list">
+                            {% for row in dash.project_status %}
+                                <a class="hina-status-row" href="{{ row.url }}" title="{{ row.label }}：{{ row.count }} 个">
+                                    <span class="hina-status-label">{{ row.label }}</span>
+                                    <span class="hina-status-track">
+                                        <span class="hina-status-fill hina-tone-{{ row.tone }}" style="width: {{ row.pct }}%"></span>
+                                    </span>
+                                    <span class="hina-status-count">{{ row.count }} 个</span>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="hina-empty">
+                            <span class="material-symbols-outlined">folder_off</span>
+                            暂无项目数据
+                            {% if perms.projects.add_project %}
+                                <a class="hina-link" href="{% url 'admin:projects_project_add' %}">新建第一个项目</a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="hina-card">
+                <div class="hina-card-head">
+                    <h2 class="hina-card-title">
+                        <span class="material-symbols-outlined">timeline</span>重点在行项目
+                    </h2>
+                    <a class="hina-card-link" href="{% url 'admin:projects_project_changelist' %}">查看台账 →</a>
+                </div>
+                <div class="hina-card-body">
+                    {% if dash.active_project_rows %}
+                        <div class="hina-project-list">
+                            {% for row in dash.active_project_rows %}
+                                {% with project=row.project %}
+                                    <a class="hina-project-row" href="{% url 'admin:projects_project_change' project.pk %}">
+                                        <div class="hina-project-top">
+                                            <span class="hina-project-name">{{ project.name }}</span>
+                                            <span class="hina-badge hina-tone-{{ row.tone }}">{{ row.note }}</span>
+                                        </div>
+                                        <div class="hina-project-meta">
+                                            {{ project.code }} · {{ project.customer|default:"未填写客户" }} · {{ project.get_status_display }} · 项目经理 {{ project.manager.display_name }}
+                                        </div>
+                                        <div class="hina-project-progress">
+                                            <span class="hina-progress">
+                                                <span class="hina-progress-fill hina-tone-bg-{{ project.status_tone }}" style="width: {{ project.progress }}%"></span>
+                                            </span>
+                                            <span class="hina-progress-text">{{ project.progress }}%</span>
+                                        </div>
+                                    </a>
+                                {% endwith %}
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="hina-empty">
+                            <span class="material-symbols-outlined">rocket_launch</span>
+                            暂无在行项目
+                            {% if perms.projects.add_project %}
+                                <a class="hina-link" href="{% url 'admin:projects_project_add' %}">新建项目</a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+        </div>
+    {% endif %}
+
+    {% if dash.can_tasks or dash.can_materials %}
+        <div class="{% if dash.can_tasks and dash.can_materials %}hina-grid-2{% else %}hina-grid-single{% endif %}">
+            {% if dash.can_tasks %}
+                <section class="hina-card">
+                    <div class="hina-card-head">
+                        <h2 class="hina-card-title">
+                            <span class="material-symbols-outlined">task_alt</span>待办任务
+                        </h2>
+                        <a class="hina-card-link" href="{% url 'admin:projects_task_changelist' %}">全部任务 →</a>
+                    </div>
+                    <div class="hina-card-body">
+                        {% if dash.upcoming_tasks %}
+                            <div class="hina-task-list">
+                                {% for item in dash.upcoming_tasks %}
+                                    {% with task=item.task %}
+                                        <div class="hina-task-row">
+                                            <div class="hina-task-main">
+                                                <a class="hina-task-title" href="{% url 'admin:projects_task_change' task.pk %}">{{ task.title }}</a>
+                                                <div class="hina-task-meta">
+                                                    <span>{{ task.project.code }}</span>
+                                                    <span>{{ task.get_phase_display }}</span>
+                                                    <span>{{ task.assignee.display_name|default:"未分配" }}</span>
+                                                    <span class="hina-badge hina-tone-{{ task.status_tone }}">{{ task.get_status_display }}</span>
+                                                </div>
+                                            </div>
+                                            <div class="hina-task-side">
+                                                <span class="hina-badge hina-tone-{{ item.tone }}">{{ item.note }}</span>
+                                                <span class="hina-sub">{% if task.due_date %}{{ task.due_date|date:"m-d" }}{% else %}无截止日期{% endif %}</span>
+                                            </div>
+                                        </div>
+                                    {% endwith %}
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="hina-empty">
+                                <span class="material-symbols-outlined">task_alt</span>
+                                暂无待办任务
+                                {% if perms.projects.add_task %}
+                                    <a class="hina-link" href="{% url 'admin:projects_task_add' %}">新建任务</a>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </section>
+            {% endif %}
+
+            {% if dash.can_materials %}
+                <section class="hina-card">
+                    <div class="hina-card-head">
+                        <h2 class="hina-card-title">
+                            <span class="material-symbols-outlined">inventory_2</span>库存预警
+                        </h2>
+                        <a class="hina-card-link" href="{% url 'admin:engineering_material_changelist' %}">设备物料 →</a>
+                    </div>
+                    <div class="hina-card-body">
+                        {% if dash.low_stock_items %}
+                            <div class="hina-stock-list">
+                                {% for item in dash.low_stock_items %}
+                                    <a class="hina-stock-row" href="{% url 'admin:engineering_material_change' item.pk %}">
+                                        <div class="hina-stock-main">
+                                            <div class="hina-stock-name">{{ item.name }}</div>
+                                            <div class="hina-stock-meta">
+                                                {{ item.code }} · {{ item.category.name }}{% if item.location %} · {{ item.location }}{% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="hina-stock-side">
+                                            <div class="hina-stock-num {% if item.stock <= 0 %}hina-text-red{% endif %}">
+                                                {{ item.stock|floatformat:"-2" }} <span class="hina-stock-unit">{{ item.unit }}</span>
+                                            </div>
+                                            <div class="hina-stock-safety">安全库存 {{ item.safety_stock|floatformat:"-2" }}</div>
+                                        </div>
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="hina-empty">
+                                <span class="material-symbols-outlined">verified</span>
+                                库存状态良好，暂无预警物料
+                            </div>
+                        {% endif %}
+                    </div>
+                </section>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {% if dash.can_docs or dash.can_logs %}
+        <div class="{% if dash.can_docs and dash.can_logs %}hina-grid-2-wide{% else %}hina-grid-single{% endif %}">
+            {% if dash.can_docs %}
+                <section class="hina-card">
+                    <div class="hina-card-head">
+                        <h2 class="hina-card-title">
+                            <span class="material-symbols-outlined">description</span>最近技术文档
+                        </h2>
+                        <a class="hina-card-link" href="{% url 'admin:documents_document_changelist' %}">全部文档 →</a>
+                    </div>
+                    <div class="hina-card-body">
+                        {% if dash.recent_documents %}
+                            <div class="hina-table-wrap">
+                                <table class="hina-table">
+                                    <thead>
+                                        <tr>
+                                            <th>文档</th>
+                                            <th>项目</th>
+                                            <th>分类</th>
+                                            <th>版本</th>
+                                            <th>状态</th>
+                                            <th>更新时间</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for doc in dash.recent_documents %}
+                                            <tr>
+                                                <td>
+                                                    <a class="hina-item-title" href="{% url 'admin:documents_document_change' doc.pk %}">{{ doc.title }}</a>
+                                                    <div class="hina-item-sub">{{ doc.doc_no }}</div>
+                                                </td>
+                                                <td>
+                                                    {% if doc.project %}
+                                                        <a class="hina-link-plain" href="{% url 'admin:projects_project_change' doc.project.pk %}">{{ doc.project.code }}</a>
+                                                    {% else %}
+                                                        <span class="hina-muted">通用文档</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>{{ doc.category.name }}</td>
+                                                <td>v{{ doc.version }}</td>
+                                                <td><span class="hina-badge hina-tone-{{ doc.status_tone }}">{{ doc.get_status_display }}</span></td>
+                                                <td class="hina-nowrap">{{ doc.updated_at|date:"Y-m-d H:i" }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="hina-empty">
+                                <span class="material-symbols-outlined">upload_file</span>
+                                暂无技术文档
+                                {% if perms.documents.add_document %}
+                                    <a class="hina-link" href="{% url 'admin:documents_document_add' %}">上传第一份文档</a>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </section>
+            {% endif %}
+
+            {% if dash.can_logs %}
+                <section class="hina-card">
+                    <div class="hina-card-head">
+                        <h2 class="hina-card-title">
+                            <span class="material-symbols-outlined">history</span>最近动态
+                        </h2>
+                        <a class="hina-card-link" href="{% url 'admin:core_auditlog_changelist' %}">审计日志 →</a>
+                    </div>
+                    <div class="hina-card-body">
+                        {% if dash.recent_logs %}
+                            <div class="hina-log-list">
+                                {% for log in dash.recent_logs %}
+                                    <div class="hina-log-row">
+                                        <div class="hina-log-avatar">{{ log.user.display_name|default:"系统"|slice:":1" }}</div>
+                                        <div class="hina-log-main">
+                                            <div class="hina-log-text">
+                                                <strong>{{ log.user.display_name|default:"系统/匿名" }}</strong>
+                                                {{ log.get_action_display }}
+                                                {% if log.object_repr %}<span class="hina-muted">{{ log.object_repr|truncatechars:30 }}</span>{% endif %}
+                                            </div>
+                                            {% if log.message %}
+                                                <div class="hina-log-detail">{{ log.message|truncatechars:48 }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="hina-log-time">{{ log.created_at|date:"m-d H:i" }}</div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="hina-empty">
+                                <span class="material-symbols-outlined">history_toggle_off</span>
+                                暂无操作记录
+                            </div>
+                        {% endif %}
+                    </div>
+                </section>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <p class="hina-dashboard-foot">HINADMS · HINA 技术管理平台 v0.1.0</p>
+</div>
+{% endwith %}
+{% endblock %}

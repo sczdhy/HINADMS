@@ -1,0 +1,38 @@
+services:
+  web:
+    build: .
+    image: hinadms:latest
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DJANGO_DEBUG: "0"
+      DJANGO_SECRET_KEY: "${DJANGO_SECRET_KEY:-change-me-in-production-use-a-long-random-string}"
+      DJANGO_ALLOWED_HOSTS: "${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}"
+      DJANGO_CSRF_TRUSTED_ORIGINS: "${DJANGO_CSRF_TRUSTED_ORIGINS:-}"
+      DJANGO_BEHIND_PROXY: "${DJANGO_BEHIND_PROXY:-0}"
+      DJANGO_SECURE_COOKIES: "${DJANGO_SECURE_COOKIES:-0}"
+      DJANGO_DB_PATH: "/app/data/db.sqlite3"
+      DJANGO_MEDIA_ROOT: "/app/media"
+      HINADMS_INIT_ROLES: "1"
+      HINADMS_SEED_DEMO: "${HINADMS_SEED_DEMO:-0}"
+      HINADMS_ADMIN_PASSWORD: "${HINADMS_ADMIN_PASSWORD:-Admin@Hinadms2026}"
+    volumes:
+      - hinadms_data:/app/data
+      - hinadms_media:/app/media
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  hinadms_data:
+  hinadms_media:
