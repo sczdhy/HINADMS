@@ -29,15 +29,15 @@
 当检测到 `CODESPACE_NAME` 环境变量时，`config/settings.py` 会通过 `config/codespaces.py` 自动完成：
 
 - 将 `<CODESPACE_NAME>-8000.<GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN>`（默认 `app.github.dev`）及通配 `.app.github.dev` 加入 `ALLOWED_HOSTS`；
-- 将 `https://<CODESPACE_NAME>-8000.<domain>` 及通配 `https://*.app.github.dev` 加入 `CSRF_TRUSTED_ORIGINS`；
+- 将 `https://<CODESPACE_NAME>-8000.<domain>`、通配 `https://*.app.github.dev`，以及转发层可能重写出的本地 Origin（`https://localhost:8000`、`http://localhost:8000`、`https://127.0.0.1:8000`、`http://127.0.0.1:8000`）加入 `CSRF_TRUSTED_ORIGINS`；
 - 启用 `SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")`，正确识别 Codespaces 转发层的 HTTPS。
 
-因此在 Codespaces 中无需手工设置域名（同时兼容 `CODESPACES=true`）。如果仍遇到 **403 CSRF 验证失败**，请确认已拉取最新代码并重启了 `runserver`，或显式使用通配值后重启：
+因此在 Codespaces 中无需手工设置域名（同时兼容 `CODESPACES=true`）。如果仍遇到 **403 CSRF 验证失败**，请查看容器日志中的 `Origin checking failed - <Origin> does not match any trusted origins` 一行，把该 Origin 加入 `DJANGO_CSRF_TRUSTED_ORIGINS`，并确认已拉取最新代码并重新构建/重启了服务。显式配置示例：
 
 ```bash
 export DJANGO_DEBUG=1
 export DJANGO_ALLOWED_HOSTS=".app.github.dev,localhost,127.0.0.1"
-export DJANGO_CSRF_TRUSTED_ORIGINS="https://*.app.github.dev"
+export DJANGO_CSRF_TRUSTED_ORIGINS="https://*.app.github.dev,https://localhost:8000,http://localhost:8000"
 export DJANGO_BEHIND_PROXY=1
 python manage.py runserver 0.0.0.0:8000
 ```
@@ -78,6 +78,15 @@ docker compose up --build -d
 git pull --ff-only origin main
 docker compose up -d --build --force-recreate
 docker compose logs -f web
+```
+
+如果日志显示 `Origin checking failed - https://localhost:8000 does not match any trusted origins`，说明 Codespaces 转发层将 Origin 重写为本地地址；最新代码已自动信任它。也可以在项目根目录的 `.env`（Docker Compose 自动读取）中显式补充后重建容器：
+
+```dotenv
+DJANGO_ALLOWED_HOSTS=.app.github.dev,localhost,127.0.0.1
+DJANGO_CSRF_TRUSTED_ORIGINS=https://*.app.github.dev,https://localhost:8000,http://localhost:8000
+CODESPACE_NAME=<你的 codespace 名称>
+CODESPACES=true
 ```
 
 若已有旧数据卷中的管理员密码不一致，可在容器内重置：

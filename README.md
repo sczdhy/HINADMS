@@ -143,7 +143,7 @@ python manage.py runserver 0.0.0.0:8000
 
 然后在“端口”面板打开 8000 端口的转发地址（形如 `https://<codespace-name>-8000.app.github.dev/admin/`），使用 `admin / Admin@Hinadms2026` 登录。
 
-项目会自动读取 Codespaces 注入的 `CODESPACE_NAME` / `CODESPACES` 与 `GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN`，将转发域名及通配域名 `*.app.github.dev` 自动加入 `ALLOWED_HOSTS` 与 `CSRF_TRUSTED_ORIGINS` 并启用 HTTPS 代理头识别，无需手动配置 CSRF。
+项目会自动读取 Codespaces 注入的 `CODESPACE_NAME` / `CODESPACES` 与 `GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN`，将转发域名及通配域名 `*.app.github.dev` 自动加入 `ALLOWED_HOSTS` 与 `CSRF_TRUSTED_ORIGINS`，并信任 Codespaces 转发层可能重写出的 `https://localhost:8000` 等本地 Origin，同时启用 HTTPS 代理头识别，无需手动配置 CSRF。
 
 如果登录时出现 **403 CSRF 验证失败**：
 
@@ -153,12 +153,21 @@ python manage.py runserver 0.0.0.0:8000
 ```bash
 export DJANGO_DEBUG=1
 export DJANGO_ALLOWED_HOSTS=".app.github.dev,localhost,127.0.0.1"
-export DJANGO_CSRF_TRUSTED_ORIGINS="https://*.app.github.dev"
+export DJANGO_CSRF_TRUSTED_ORIGINS="https://*.app.github.dev,https://localhost:8000,http://localhost:8000"
 export DJANGO_BEHIND_PROXY=1
 python manage.py runserver 0.0.0.0:8000
 ```
 
 > 若使用 `DJANGO_DEBUG=0`，请先执行 `python manage.py collectstatic --noinput`，否则后台静态资源无法加载。
+
+Docker Compose 场景下，`docker-compose.yml` 已透传上述 Codespaces 变量；更新代码后必须执行 `docker compose up -d --build --force-recreate`。也可以在 `.env` 中显式设置：
+
+```dotenv
+CODESPACE_NAME=<你的 codespace 名称>
+CODESPACES=true
+DJANGO_ALLOWED_HOSTS=.app.github.dev,localhost,127.0.0.1
+DJANGO_CSRF_TRUSTED_ORIGINS=https://*.app.github.dev,https://localhost:8000,http://localhost:8000
+```
 
 ## 核心业务规则
 

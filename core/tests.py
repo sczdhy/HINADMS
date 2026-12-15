@@ -46,13 +46,16 @@ class CodespacesDetectionTests(SimpleTestCase):
             {"CODESPACE_NAME": "demo", "GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN": "app.github.dev"}
         )
         self.assertEqual(hosts, ["demo-8000.app.github.dev", ".app.github.dev"])
-        self.assertEqual(origins, ["https://demo-8000.app.github.dev", "https://*.app.github.dev"])
+        self.assertEqual(origins[:2], ["https://demo-8000.app.github.dev", "https://*.app.github.dev"])
+        # Codespaces 转发层可能将 Origin 重写为 localhost:8000
+        self.assertIn("https://localhost:8000", origins)
+        self.assertIn("http://127.0.0.1:8000", origins)
 
         # 只有 CODESPACES=true 时也信任通配域名
-        self.assertEqual(
-            codespaces_trusted_values({"CODESPACES": "true"}),
-            ([".app.github.dev"], ["https://*.app.github.dev"]),
-        )
+        hosts_only, origins_only = codespaces_trusted_values({"CODESPACES": "true"})
+        self.assertEqual(hosts_only, [".app.github.dev"])
+        self.assertEqual(origins_only[:1], ["https://*.app.github.dev"])
+        self.assertIn("https://localhost:8000", origins_only)
 
     def test_returns_none_outside_codespaces(self):
         self.assertIsNone(codespace_host_and_origin({}))

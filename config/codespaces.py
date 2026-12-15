@@ -13,6 +13,15 @@ from collections.abc import Mapping
 DEFAULT_FORWARDING_DOMAIN = "app.github.dev"
 FORWARDED_PORT = "8000"
 
+# Codespaces 的端口转发层可能把 POST 请求的 Origin 重写为 localhost 地址；
+# 这些 Origin 仅在检测到 Codespaces 环境时加入信任列表。
+CODESPACE_LOCAL_ORIGINS = (
+    "https://localhost:8000",
+    "http://localhost:8000",
+    "https://127.0.0.1:8000",
+    "http://127.0.0.1:8000",
+)
+
 
 def _is_truthy(value: str | None) -> bool:
     return (value or "").strip().lower() in {"1", "true", "yes", "on"}
@@ -53,7 +62,7 @@ def codespaces_trusted_values(
 
     domain = _forwarding_domain(env)
     hosts = [f".{domain}"]
-    origins = [f"https://*.{domain}"]
+    origins = [f"https://*.{domain}", *CODESPACE_LOCAL_ORIGINS]
     if name:
         host = f"{name}-{FORWARDED_PORT}.{domain}"
         hosts.insert(0, host)
