@@ -24,6 +24,25 @@
 
 > 修改 `.env` 后需重启服务。项目本身不自动读取 `.env`；本地开发可在 PowerShell 中逐项 `$env:NAME="value"`，Docker Compose 会读取同目录 `.env`。
 
+### GitHub Codespaces 自动适配
+
+当检测到 `CODESPACE_NAME` 环境变量时，`config/settings.py` 会通过 `config/codespaces.py` 自动完成：
+
+- 将 `<CODESPACE_NAME>-8000.<GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN>`（默认 `app.github.dev`）加入 `ALLOWED_HOSTS`；
+- 将 `https://<CODESPACE_NAME>-8000.<domain>` 加入 `CSRF_TRUSTED_ORIGINS`；
+- 启用 `SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")`，正确识别 Codespaces 转发层的 HTTPS。
+
+因此在 Codespaces 中无需手工设置域名。如果仍遇到 **403 CSRF 验证失败**，请确认已拉取最新代码并重启了 `runserver`，或显式设置：
+
+```bash
+export DJANGO_ALLOWED_HOSTS="<codespace-name>-8000.app.github.dev,localhost,127.0.0.1"
+export DJANGO_CSRF_TRUSTED_ORIGINS="https://<codespace-name>-8000.app.github.dev"
+export DJANGO_BEHIND_PROXY=1
+python manage.py runserver 0.0.0.0:8000
+```
+
+`DEBUG=0` 时还必须先执行 `python manage.py collectstatic --noinput`，否则后台样式与脚本无法加载。
+
 ## 2. 方式 A：Docker Compose（推荐）
 
 ```bash

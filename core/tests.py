@@ -7,11 +7,12 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group, Permission
 from django.core.files.base import ContentFile
 from django.core.management import call_command
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import Department
+from config.codespaces import codespace_host_and_origin
 from core.audit import record_audit
 from core.bootstrap import sync_roles
 from core.models import AuditLog
@@ -21,6 +22,28 @@ from engineering.models import BomItem, Material, MaterialCategory, StockMovemen
 from projects.models import Project, Task
 
 User = get_user_model()
+
+
+class CodespacesDetectionTests(SimpleTestCase):
+    def test_detects_codespace_host_and_https_origin(self):
+        host, origin = codespace_host_and_origin(
+            {
+                "CODESPACE_NAME": "fuzzy-bassoon-4jj6rgr7v47h5r45",
+                "GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN": "app.github.dev",
+            }
+        )
+        self.assertEqual(host, "fuzzy-bassoon-4jj6rgr7v47h5r45-8000.app.github.dev")
+        self.assertEqual(origin, "https://fuzzy-bassoon-4jj6rgr7v47h5r45-8000.app.github.dev")
+
+        # 未提供转发域名时使用默认的 app.github.dev
+        self.assertEqual(
+            codespace_host_and_origin({"CODESPACE_NAME": "demo"}),
+            ("demo-8000.app.github.dev", "https://demo-8000.app.github.dev"),
+        )
+
+    def test_returns_none_outside_codespaces(self):
+        self.assertIsNone(codespace_host_and_origin({}))
+        self.assertIsNone(codespace_host_and_origin({"CODESPACE_NAME": "   "}))
 
 
 @override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])

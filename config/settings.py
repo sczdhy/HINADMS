@@ -11,6 +11,8 @@ from pathlib import Path
 from django.templatetags.static import static
 from django.urls import reverse_lazy
 
+from config.codespaces import codespace_host_and_origin
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
@@ -44,6 +46,17 @@ CSRF_TRUSTED_ORIGINS = _env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 # 反向代理（Nginx / Caddy）终止 TLS 时使用。
 if _env_bool("DJANGO_BEHIND_PROXY", False):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# GitHub Codespaces：自动信任其端口转发域名，避免登录 POST 时 CSRF 校验失败。
+_codespace = codespace_host_and_origin()
+if _codespace is not None:
+    _codespace_host, _codespace_origin = _codespace
+    if _codespace_host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_codespace_host)
+    if _codespace_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(_codespace_origin)
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
 if _env_bool("DJANGO_SECURE_COOKIES", False):
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True

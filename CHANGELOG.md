@@ -1,5 +1,16 @@
 # 更新日志
 
+## v0.1.1（2026-12-15）
+
+### 修复
+
+- 自动识别 GitHub Codespaces 转发域名（`CODESPACE_NAME` / `GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN`），自动补充 `ALLOWED_HOSTS`、`CSRF_TRUSTED_ORIGINS` 并启用 HTTPS 代理头识别，修复 Codespaces 中登录时 403 CSRF 校验失败。
+- 文档补充 Codespaces 启动、初始化演示账号与 CSRF 排障说明。
+
+### 测试
+
+- 新增 Codespaces 域名识别测试，测试总数 47。
+
 ## v0.1.0（2026-12-15）
 
 首个可用版本。

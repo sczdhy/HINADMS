@@ -21,7 +21,7 @@
 - **设备物料 + 库存流水**：物料编码、品牌型号、库位、供应商、参考价、安全库存；库存只能由不可篡改的出入库流水驱动；
 - **项目 BOM**：按项目汇总物料、单价快照、小计与总成本，一键导出 CSV。
 
-项目基于 **Django 5.2 LTS + django-unfold** 构建，默认 SQLite 零配置启动，可切换 PostgreSQL；提供 Docker 一键部署、演示数据、45 个自动化测试与 GitHub Actions CI。
+项目基于 **Django 5.2 LTS + django-unfold** 构建，默认 SQLite 零配置启动，可切换 PostgreSQL；提供 Docker 一键部署、演示数据、47 个自动化测试与 GitHub Actions CI。
 
 > 技术选型调研与候选方案对比（RuoYi-Vue-Pro、JeecgBoot、Odoo、Paperless-ngx、OpenProject、Snipe-IT/GLPI 等）见 [docs/research.md](docs/research.md)。
 
@@ -125,6 +125,34 @@ docker compose up --build -d
 
 Linux/macOS 使用 `HINADMS_SEED_DEMO=1 docker compose up --build -d`。默认挂载 `hinadms_data`（SQLite）与 `hinadms_media`（上传文件）两个卷。生产部署、HTTPS、PostgreSQL、备份与安全清单见 [docs/deployment.md](docs/deployment.md)。
 
+### GitHub Codespaces 云端演示
+
+在 Codespaces 终端中执行：
+
+```bash
+python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver 0.0.0.0:8000
+```
+
+然后在“端口”面板打开 8000 端口的转发地址（形如 `https://<codespace-name>-8000.app.github.dev/admin/`），使用 `admin / Admin@Hinadms2026` 登录。
+
+项目会自动读取 Codespaces 注入的 `CODESPACE_NAME` 与 `GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN`，将转发域名自动加入 `ALLOWED_HOSTS` 与 `CSRF_TRUSTED_ORIGINS` 并启用 HTTPS 代理头识别，无需手动配置 CSRF。
+
+如果登录时出现 **403 CSRF 验证失败**：
+
+1. 确认 Codespace 中已 `git pull` 到最新代码并**重启** `runserver`；
+2. 或手动指定转发域名后重启：
+
+```bash
+export DJANGO_ALLOWED_HOSTS="<codespace-name>-8000.app.github.dev,localhost,127.0.0.1"
+export DJANGO_CSRF_TRUSTED_ORIGINS="https://<codespace-name>-8000.app.github.dev"
+export DJANGO_BEHIND_PROXY=1
+python manage.py runserver 0.0.0.0:8000
+```
+
+其中 `<codespace-name>` 为 Codespaces 转发地址中 `-8000.app.github.dev` 之前的部分。
+
 ## 核心业务规则
 
 - **项目进度**：`0–100` 整数并在数据库层有 CHECK 约束；截止日期不得早于开始日期；“按任务完成率同步进度”会排除已取消任务，完成率四舍五入为整数。
@@ -169,7 +197,7 @@ Linux/macOS 使用 `HINADMS_SEED_DEMO=1 docker compose up --build -d`。默认�
 python manage.py test
 ```
 
-- 当前共 **45** 个测试，覆盖：项目/任务模型规则、后台动作（同步进度、BOM 导出）、文档版本与校验、受保护下载与权限、出入库库存校验与不可变性、BOM 价格快照与唯一约束、后台页面渲染、角色权限、审计日志、登录信号、`init_roles` 与 `seed_demo` 幂等性。
+- 当前共 **47** 个测试，覆盖：项目/任务模型规则、后台动作（同步进度、BOM 导出）、文档版本与校验、受保护下载与权限、出入库库存校验与不可变性、BOM 价格快照与唯一约束、后台页面渲染、角色权限、审计日志、登录信号、Codespaces 域名识别、`init_roles` 与 `seed_demo` 幂等性。
 - CI（`.github/workflows/ci.yml`）在 Python 3.12 上执行：缺少迁移检查、`manage.py check`、完整测试、生产模式 `collectstatic`。
 
 ## 项目结构

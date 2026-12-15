@@ -55,7 +55,7 @@
 | 权限 | 内置角色：系统管理员 / 技术经理 / 工程师 / 只读访客；侧边栏菜单按权限显示，模型权限由 Django 校验 |
 | 审计 | `core.AuditLog`：登录/退出/登录失败信号、后台增删改混入、状态流转、下载、导出；只读审计列表（不可新增/修改） |
 | 初始化与演示 | `init_roles`（生产：角色/部门/初始管理员）、`seed_demo`（幂等演示数据：5 项目、17 任务、8 文档、18 物料、20 笔出入库、35 行 BOM） |
-| 质量与交付 | 45 个自动化测试；GitHub Actions CI；Dockerfile / docker-compose；部署与安全清单文档 |
+| 质量与交付 | 47 个自动化测试；GitHub Actions CI；Dockerfile / docker-compose；部署与安全清单文档；GitHub Codespaces 自动适配 |
 
 ## 5. 参考项目
 
