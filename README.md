@@ -125,6 +125,12 @@ docker compose up --build -d
 
 Linux/macOS 使用 `HINADMS_SEED_DEMO=1 docker compose up --build -d`。默认挂载 `hinadms_data`（SQLite）与 `hinadms_media`（上传文件）两个卷。生产部署、HTTPS、PostgreSQL、备份与安全清单见 [docs/deployment.md](docs/deployment.md)。
 
+> **在 GitHub Codespaces 中用 Docker Compose 运行时**：
+> - 拉取新代码后必须重新构建镜像：`docker compose up -d --build --force-recreate`（只执行 `docker compose up -d` 会继续使用旧镜像，修改不会生效）；
+> - `docker-compose.yml` 已自动把 Codespaces 注入的 `CODESPACE_NAME`、`CODESPACES`、`GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN` 传入容器，应用会自动信任转发域名并修复 CSRF 403；
+> - 需要演示数据时：`HINADMS_SEED_DEMO=1 docker compose up -d --build --force-recreate`；
+> - 若已有旧数据卷且忘记管理员密码，可重置：`docker compose exec web python manage.py shell -c "from accounts.models import User; u=User.objects.get(username='admin'); u.set_password('Admin@Hinadms2026'); u.save()"`。
+
 ### GitHub Codespaces 云端演示
 
 在 Codespaces 终端中执行：
@@ -137,21 +143,22 @@ python manage.py runserver 0.0.0.0:8000
 
 然后在“端口”面板打开 8000 端口的转发地址（形如 `https://<codespace-name>-8000.app.github.dev/admin/`），使用 `admin / Admin@Hinadms2026` 登录。
 
-项目会自动读取 Codespaces 注入的 `CODESPACE_NAME` 与 `GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN`，将转发域名自动加入 `ALLOWED_HOSTS` 与 `CSRF_TRUSTED_ORIGINS` 并启用 HTTPS 代理头识别，无需手动配置 CSRF。
+项目会自动读取 Codespaces 注入的 `CODESPACE_NAME` / `CODESPACES` 与 `GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN`，将转发域名及通配域名 `*.app.github.dev` 自动加入 `ALLOWED_HOSTS` 与 `CSRF_TRUSTED_ORIGINS` 并启用 HTTPS 代理头识别，无需手动配置 CSRF。
 
 如果登录时出现 **403 CSRF 验证失败**：
 
-1. 确认 Codespace 中已 `git pull` 到最新代码并**重启** `runserver`；
-2. 或手动指定转发域名后重启：
+1. 确认 Codespace 中已 `git pull` 到最新代码，并确保旧的 `runserver` 进程已经停止后重启；
+2. 或者不依赖自动识别，直接用通配环境变量后重启：
 
 ```bash
-export DJANGO_ALLOWED_HOSTS="<codespace-name>-8000.app.github.dev,localhost,127.0.0.1"
-export DJANGO_CSRF_TRUSTED_ORIGINS="https://<codespace-name>-8000.app.github.dev"
+export DJANGO_DEBUG=1
+export DJANGO_ALLOWED_HOSTS=".app.github.dev,localhost,127.0.0.1"
+export DJANGO_CSRF_TRUSTED_ORIGINS="https://*.app.github.dev"
 export DJANGO_BEHIND_PROXY=1
 python manage.py runserver 0.0.0.0:8000
 ```
 
-其中 `<codespace-name>` 为 Codespaces 转发地址中 `-8000.app.github.dev` 之前的部分。
+> 若使用 `DJANGO_DEBUG=0`，请先执行 `python manage.py collectstatic --noinput`，否则后台静态资源无法加载。
 
 ## 核心业务规则
 

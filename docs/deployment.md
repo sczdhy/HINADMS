@@ -28,15 +28,16 @@
 
 当检测到 `CODESPACE_NAME` 环境变量时，`config/settings.py` 会通过 `config/codespaces.py` 自动完成：
 
-- 将 `<CODESPACE_NAME>-8000.<GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN>`（默认 `app.github.dev`）加入 `ALLOWED_HOSTS`；
-- 将 `https://<CODESPACE_NAME>-8000.<domain>` 加入 `CSRF_TRUSTED_ORIGINS`；
+- 将 `<CODESPACE_NAME>-8000.<GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN>`（默认 `app.github.dev`）及通配 `.app.github.dev` 加入 `ALLOWED_HOSTS`；
+- 将 `https://<CODESPACE_NAME>-8000.<domain>` 及通配 `https://*.app.github.dev` 加入 `CSRF_TRUSTED_ORIGINS`；
 - 启用 `SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")`，正确识别 Codespaces 转发层的 HTTPS。
 
-因此在 Codespaces 中无需手工设置域名。如果仍遇到 **403 CSRF 验证失败**，请确认已拉取最新代码并重启了 `runserver`，或显式设置：
+因此在 Codespaces 中无需手工设置域名（同时兼容 `CODESPACES=true`）。如果仍遇到 **403 CSRF 验证失败**，请确认已拉取最新代码并重启了 `runserver`，或显式使用通配值后重启：
 
 ```bash
-export DJANGO_ALLOWED_HOSTS="<codespace-name>-8000.app.github.dev,localhost,127.0.0.1"
-export DJANGO_CSRF_TRUSTED_ORIGINS="https://<codespace-name>-8000.app.github.dev"
+export DJANGO_DEBUG=1
+export DJANGO_ALLOWED_HOSTS=".app.github.dev,localhost,127.0.0.1"
+export DJANGO_CSRF_TRUSTED_ORIGINS="https://*.app.github.dev"
 export DJANGO_BEHIND_PROXY=1
 python manage.py runserver 0.0.0.0:8000
 ```
@@ -71,6 +72,25 @@ docker compose up --build -d
 - 持久化卷：`hinadms_data`（SQLite）、`hinadms_media`（上传文档）。升级镜像不会丢数据。
 - 入口脚本 `docker-entrypoint.sh` 每次启动会执行：`migrate` → `collectstatic` → `init_roles`（幂等）→ 可选 `seed_demo` → gunicorn。
 - 重置演示环境：`docker compose down -v` 会删除数据卷，慎用。
+- **GitHub Codespaces + Docker Compose**：`docker-compose.yml` 会把宿主机的 `CODESPACE_NAME`、`CODESPACES`、`GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN` 透传进容器，应用自动信任转发域名并启用 HTTPS 代理头识别。更新代码后必须重新构建镜像，否则仍在使用旧镜像（表现为登录 403 CSRF 错误）：
+
+```bash
+git pull --ff-only origin main
+docker compose up -d --build --force-recreate
+docker compose logs -f web
+```
+
+若已有旧数据卷中的管理员密码不一致，可在容器内重置：
+
+```bash
+docker compose exec web python manage.py shell -c "from accounts.models import User; u=User.objects.get(username='admin'); u.set_password('Admin@Hinadms2026'); u.save(); print('ok')"
+```
+
+若需要演示数据（幂等，不会重置已有用户密码）：
+
+```bash
+docker compose exec web python manage.py seed_demo
+```
 
 ## 3. 方式 B：手工部署（Linux + gunicorn + Nginx）
 

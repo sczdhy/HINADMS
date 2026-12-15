@@ -12,7 +12,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import Department
-from config.codespaces import codespace_host_and_origin
+from config.codespaces import codespace_host_and_origin, codespaces_trusted_values
 from core.audit import record_audit
 from core.bootstrap import sync_roles
 from core.models import AuditLog
@@ -41,9 +41,24 @@ class CodespacesDetectionTests(SimpleTestCase):
             ("demo-8000.app.github.dev", "https://demo-8000.app.github.dev"),
         )
 
+        # 同时返回通配项，兼容端口预览与域名变化
+        hosts, origins = codespaces_trusted_values(
+            {"CODESPACE_NAME": "demo", "GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN": "app.github.dev"}
+        )
+        self.assertEqual(hosts, ["demo-8000.app.github.dev", ".app.github.dev"])
+        self.assertEqual(origins, ["https://demo-8000.app.github.dev", "https://*.app.github.dev"])
+
+        # 只有 CODESPACES=true 时也信任通配域名
+        self.assertEqual(
+            codespaces_trusted_values({"CODESPACES": "true"}),
+            ([".app.github.dev"], ["https://*.app.github.dev"]),
+        )
+
     def test_returns_none_outside_codespaces(self):
         self.assertIsNone(codespace_host_and_origin({}))
         self.assertIsNone(codespace_host_and_origin({"CODESPACE_NAME": "   "}))
+        self.assertEqual(codespaces_trusted_values({}), ([], []))
+        self.assertEqual(codespaces_trusted_values({"CODESPACES": "false"}), ([], []))
 
 
 @override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])

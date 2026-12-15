@@ -12,6 +12,11 @@ services:
       DJANGO_CSRF_TRUSTED_ORIGINS: "${DJANGO_CSRF_TRUSTED_ORIGINS:-}"
       DJANGO_BEHIND_PROXY: "${DJANGO_BEHIND_PROXY:-0}"
       DJANGO_SECURE_COOKIES: "${DJANGO_SECURE_COOKIES:-0}"
+      # GitHub Codespaces 自动适配：把宿主机注入的 Codespaces 变量透传进容器，
+      # 应用会自动信任转发域名并启用 HTTPS 代理头识别。
+      CODESPACE_NAME: "${CODESPACE_NAME:-}"
+      CODESPACES: "${CODESPACES:-}"
+      GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN: "${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
       DJANGO_DB_PATH: "/app/data/db.sqlite3"
       DJANGO_MEDIA_ROOT: "/app/media"
       HINADMS_INIT_ROLES: "1"

@@ -4,7 +4,8 @@
 
 ### 修复
 
-- 自动识别 GitHub Codespaces 转发域名（`CODESPACE_NAME` / `GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN`），自动补充 `ALLOWED_HOSTS`、`CSRF_TRUSTED_ORIGINS` 并启用 HTTPS 代理头识别，修复 Codespaces 中登录时 403 CSRF 校验失败。
+- 自动识别 GitHub Codespaces 运行环境（`CODESPACE_NAME` / `CODESPACES` / `GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN`），自动将转发域名及通配 `*.app.github.dev` 补充到 `ALLOWED_HOSTS`、`CSRF_TRUSTED_ORIGINS`，并启用 HTTPS 代理头识别，修复 Codespaces 中登录时 403 CSRF 校验失败。
+- `docker-compose.yml` 自动透传 Codespaces 环境变量到容器；文档补充 Codespaces + Docker Compose 需使用 `--build --force-recreate` 重新构建镜像的说明。
 - 文档补充 Codespaces 启动、初始化演示账号与 CSRF 排障说明。
 
 ### 测试
